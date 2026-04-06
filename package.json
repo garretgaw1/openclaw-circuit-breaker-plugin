@@ -1,0 +1,54 @@
+{
+  "name": "@garretgaw1/openclaw-circuit-breaker",
+  "version": "0.1.0",
+  "description": "Circuit breaker plugin for OpenClaw agent heartbeats — detects failures, cost blowouts, and lazy responses, then auto-disables and recovers.",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "lint": "eslint src/ --ext .ts",
+    "prepublishOnly": "npm run build"
+  },
+  "files": [
+    "dist",
+    "openclaw.plugin.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "openclaw": {
+    "extensions": [
+      "./dist/index.js"
+    ],
+    "compat": {
+      "pluginApi": ">=2026.4.0",
+      "minGatewayVersion": "2026.4.0"
+    }
+  },
+  "keywords": [
+    "openclaw",
+    "openclaw-plugin",
+    "circuit-breaker",
+    "heartbeat",
+    "agent-health",
+    "monitoring"
+  ],
+  "author": "Garret Gaw <garretgaw1@github.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/garretgaw1/openclaw-circuit-breaker.git"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.0",
+    "vitest": "^3.1.0",
+    "@types/node": "^22.0.0"
+  },
+  "peerDependencies": {
+    "openclaw": ">=2026.4.0"
+  }
+}

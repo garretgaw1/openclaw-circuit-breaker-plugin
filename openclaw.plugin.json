@@ -1,0 +1,47 @@
+{
+  "id": "circuit-breaker",
+  "name": "Circuit Breaker",
+  "description": "Monitors agent heartbeats and applies circuit breaker pattern — auto-disables unhealthy agents and recovers them after a cooldown.",
+  "configSchema": {
+    "type": "object",
+    "properties": {
+      "failureThreshold": {
+        "type": "number",
+        "description": "Consecutive failures before opening the circuit.",
+        "default": 3
+      },
+      "recoveryTimeoutMs": {
+        "type": "number",
+        "description": "Milliseconds to wait before attempting recovery (half-open).",
+        "default": 1800000
+      },
+      "successThreshold": {
+        "type": "number",
+        "description": "Consecutive successes in half-open state before closing the circuit.",
+        "default": 1
+      },
+      "maxHeartbeatDurationMs": {
+        "type": "number",
+        "description": "Maximum acceptable heartbeat duration in milliseconds. Exceeding this counts as a failure.",
+        "default": 120000
+      },
+      "maxHeartbeatCostUsd": {
+        "type": "number",
+        "description": "Maximum acceptable cost per heartbeat in USD. Exceeding this counts as a failure.",
+        "default": 0.50
+      },
+      "alertOnStateChange": {
+        "type": "boolean",
+        "description": "Send a system event to the main agent when circuit state changes.",
+        "default": true
+      },
+      "excludeAgents": {
+        "type": "array",
+        "items": { "type": "string" },
+        "description": "Agent IDs to exclude from circuit breaker monitoring.",
+        "default": []
+      }
+    },
+    "additionalProperties": false
+  }
+}
