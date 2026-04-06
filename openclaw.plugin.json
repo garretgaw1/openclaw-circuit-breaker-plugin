@@ -40,6 +40,11 @@
         "items": { "type": "string" },
         "description": "Agent IDs to exclude from circuit breaker monitoring.",
         "default": []
+      },
+      "alertSessionKey": {
+        "type": "string",
+        "description": "Session key to receive circuit state change alerts. Defaults to agent:main:main.",
+        "default": "agent:main:main"
       }
     },
     "additionalProperties": false

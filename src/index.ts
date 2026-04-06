@@ -15,7 +15,7 @@
  */
 
 import { definePluginEntry } from "openclaw/plugin-sdk/plugin-entry";
-import { onHeartbeatEvent } from "openclaw/plugin-sdk/infra-runtime";
+import { onHeartbeatEvent, enqueueSystemEvent } from "openclaw/plugin-sdk/infra-runtime";
 // Hook event/context types inlined from the plugin SDK.
 // The SDK exposes these via api.on() generics but doesn't re-export
 // them from a public module path.
@@ -91,6 +91,30 @@ export default definePluginEntry({
     const pluginConfig = resolveConfig(api.config ?? {});
     const excludedAgents = resolveExcludedAgents(api.config ?? {});
     const registry = new CircuitBreakerRegistry(pluginConfig);
+    const alertSessionKey =
+      typeof (api.config as Record<string, unknown> | undefined)?.["alertSessionKey"] === "string"
+        ? (api.config as Record<string, unknown>)["alertSessionKey"] as string
+        : "agent:main:main";
+
+    // ------------------------------------------------------------------
+    // State change alerts → enqueue system event on main agent session
+    // ------------------------------------------------------------------
+    registry.onStateChange((event) => {
+      // Only alert on transitions TO open or closed (not half_open probes)
+      if (event.newState !== "open" && event.newState !== "closed") return;
+
+      const emoji = event.newState === "open" ? "🔴" : "🟢";
+      const action = event.newState === "open"
+        ? "opened — heartbeats will be blocked until recovery"
+        : "closed — agent recovered, heartbeats resumed";
+
+      const text = `${emoji} Circuit breaker alert: [${event.agentId}] circuit ${action}. Reason: ${event.reason}`;
+
+      enqueueSystemEvent(text, {
+        sessionKey: alertSessionKey,
+        contextKey: `circuit-breaker:${event.agentId}`,
+      });
+    });
 
     // ------------------------------------------------------------------
     // onHeartbeatEvent listener — fires for every heartbeat status
